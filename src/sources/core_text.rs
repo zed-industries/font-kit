@@ -68,7 +68,7 @@ impl CoreTextSource {
     /// Looks up a font family by name and returns the handles of all the fonts in that family.
     pub fn select_family_by_name(&self, family_name: &str) -> Result<FamilyHandle, SelectionError> {
         let attributes: CFDictionary<CFString, CFType> = CFDictionary::from_CFType_pairs(&[(
-            CFString::new("NSFontFamilyAttribute"),
+            CFString::new("CTFontFamilyName"),
             CFString::new(family_name).as_CFType(),
         )]);
 
@@ -85,7 +85,7 @@ impl CoreTextSource {
         postscript_name: &str,
     ) -> Result<Handle, SelectionError> {
         let attributes: CFDictionary<CFString, CFType> = CFDictionary::from_CFType_pairs(&[(
-            CFString::new("NSFontNameAttribute"),
+            CFString::new("CTFontPostScriptName"),
             CFString::new(postscript_name).as_CFType(),
         )]);
 
@@ -212,6 +212,32 @@ fn create_handle_from_descriptor(descriptor: &CTFontDescriptor) -> Result<Handle
 #[cfg(test)]
 mod test {
     use crate::properties::{Stretch, Weight};
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn test_select_family_by_name_arial() {
+        // kCTFontFamilyNameAttribute ("CTFontFamilyName") must be used — not the AppKit
+        // "NSFontFamilyAttribute" key, which stopped working in macOS 16 (Darwin 25).
+        let source = super::CoreTextSource::new();
+        let family = source
+            .select_family_by_name("Arial")
+            .expect("Arial family not found — CoreText family lookup regression");
+        assert!(
+            !family.fonts().is_empty(),
+            "Arial family returned no font handles"
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn test_select_by_postscript_name_arial() {
+        // kCTFontNameAttribute ("CTFontPostScriptName") must be used — not the AppKit
+        // "NSFontNameAttribute" key, which stopped working in macOS 16 (Darwin 25).
+        let source = super::CoreTextSource::new();
+        source
+            .select_by_postscript_name("Arial-BoldMT")
+            .expect("Arial-BoldMT not found — CoreText PostScript name lookup regression");
+    }
 
     #[test]
     fn test_css_to_core_text_font_weight() {
