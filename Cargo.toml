@@ -1,6 +1,6 @@
 [package]
 name = "zed-font-kit"
-version = "0.14.1-zed"
+version = "0.3.0"
 authors = ["Patrick Walton <pcwalton@mimiga.net>"]
 description = "A cross-platform font loading library"
 license = "MIT OR Apache-2.0"
@@ -10,6 +10,7 @@ homepage = "https://github.com/servo/font-kit"
 exclude = ["resources/**"]
 edition = "2018"
 rust-version = "1.77"
+publish = true
 
 [features]
 default = ["source"]
